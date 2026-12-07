@@ -1,4 +1,4 @@
-package uk.ac.westminster.products_api;
+package uk.ac.westminster.products_api.Repository;
 
 import uk.ac.westminster.products_api.Product;
 import java.util.List;
