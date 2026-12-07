@@ -1,4 +1,9 @@
+
 package uk.ac.westminster.products_api.Repository;
 
-public class JdbcProductRepository {
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class JdbcProductRepository implements ProductRepository {
+
 }

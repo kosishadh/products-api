@@ -1,18 +1,21 @@
 
 package uk.ac.westminster.products_api.Repository;
 
+import org.springframework.context.annotation.Primary;
 import uk.ac.westminster.products_api.Product;
 import uk.ac.westminster.products_api.PhysicalProduct;
 import uk.ac.westminster.products_api.DigitalProduct;
 
 import org.springframework.stereotype.Repository;
 
+import org.springframework.context.annotation.Primary;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Optional;
 
+@Primary
 @Repository
 public class InMemoryProductRepository implements ProductRepository {
 
