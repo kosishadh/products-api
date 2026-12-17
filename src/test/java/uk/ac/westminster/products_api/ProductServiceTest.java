@@ -7,6 +7,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import uk.ac.westminster.products_api.Repository.ProductRepository;
+import uk.ac.westminster.products_api.Exception.ProductNotFoundException;
 
 import java.util.List;
 import java.util.Optional;
@@ -47,22 +48,23 @@ class ProductServiceTest {
 
         when(repository.findById(1L)).thenReturn(Optional.of(ebook));
 
-        Optional<Product> result = service.getProductById(1L);
+        Product result = service.getProductById(1L);
 
-        assertTrue(result.isPresent());
-        assertEquals("E-book", result.get().getName());
-        assertEquals(9.99, result.get().getPrice(), 0.001);
+        assertNotNull(result);
+        assertEquals("E-book", result.getName());
+        assertEquals(9.99, result.getPrice(), 0.001);
     }
 
 
     @Test
-    void shouldReturnEmptyWhenProductNotFound() {
+    void shouldThrowExceptionWhenProductNotFound() {
 
         when(repository.findById(99L)).thenReturn(Optional.empty());
 
-        Optional<Product> result = service.getProductById(99L);
-
-        assertTrue(result.isEmpty());
+        assertThrows(
+                ProductNotFoundException.class,
+                () -> service.getProductById(99L)
+        );
     }
 
 
@@ -84,10 +86,13 @@ class ProductServiceTest {
     @Test
     void shouldDeleteProduct() {
 
+        when(repository.findById(1L)).thenReturn(Optional.of(ebook));
+
         service.deleteProduct(1L);
 
         verify(repository).delete(1L);
     }
+
 
     @Test
     void shouldFindProductsByName() {
@@ -99,6 +104,7 @@ class ProductServiceTest {
         assertEquals(1, result.size());
         assertEquals("E-book", result.get(0).getName());
     }
+
 
     @Test
     void shouldReturnAllSummaries() {

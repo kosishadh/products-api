@@ -3,10 +3,10 @@ package uk.ac.westminster.products_api;
 
 import org.springframework.stereotype.Service;
 import uk.ac.westminster.products_api.Repository.ProductRepository;
+import uk.ac.westminster.products_api.Exception.ProductNotFoundException;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProductService {
@@ -24,8 +24,9 @@ public class ProductService {
     }
 
     // Get product by ID
-    public Optional<Product> getProductById(Long id) {
-        return repository.findById(id);
+    public Product getProductById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     // Add a product
@@ -35,6 +36,9 @@ public class ProductService {
 
     // Delete a product
     public void deleteProduct(Long id) {
+        repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+
         repository.delete(id);
     }
 

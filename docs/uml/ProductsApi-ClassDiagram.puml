@@ -1,0 +1,150 @@
+
+@startuml
+title Products API - UML Class Diagram
+
+skinparam classAttributeIconSize 0
+
+' =========================
+' MODEL LAYER
+' =========================
+
+abstract class Product {
+    - Long id
+    - String name
+    - double price
+    + Product()
+    + Product(Long id, String name, double price)
+    + Long getId()
+    + String getName()
+    + double getPrice()
+    + String getSummary()
+    + void setId(Long id)
+    + void setName(String name)
+    + void setPrice(double price)
+}
+
+class DigitalProduct {
+    - double discountedPrice
+    - String downloadUrl
+    - double fileSizeMB
+    + DigitalProduct()
+    + DigitalProduct(Long id, String name, double price, String downloadUrl, double fileSizeMB)
+    + String getDownloadUrl()
+    + double getFileSizeMB()
+    + String getSummary()
+    + double getDiscountedPrice()
+    + void applyDiscount(double rate)
+}
+
+class PhysicalProduct {
+    - double weightKg
+    - String dimensions
+    - double discountedPrice
+    + PhysicalProduct()
+    + PhysicalProduct(Long id, String name, double price, double weightKg, String dimensions)
+    + double getWeightKg()
+    + String getDimensions()
+    + void applyDiscount(double rate)
+    + double getDiscountedPrice()
+}
+
+interface Discountable {
+    + void applyDiscount(double rate)
+    + double getDiscountedPrice()
+}
+
+Product <|-- DigitalProduct
+Product <|-- PhysicalProduct
+
+Discountable <|.. DigitalProduct
+Discountable <|.. PhysicalProduct
+
+' =========================
+' CONTROLLER LAYER
+' =========================
+
+class ProductController <<RestController>> {
+    - ProductService productService
+    + ProductController(ProductService productService)
+    + List<Product> getAllProducts()
+    + Product getProductById(Long id)
+    + Product addProduct(Product product)
+    + void deleteProduct(Long id)
+    + List<Product> search(String name)
+    + List<String> getSummaries()
+}
+
+' =========================
+' SERVICE LAYER
+' =========================
+
+class ProductService <<Service>> {
+    - ProductRepository repository
+    + ProductService(ProductRepository repository)
+    + List<Product> getAllProducts()
+    + Product getProductById(Long id)
+    + Product addProduct(Product product)
+    + void deleteProduct(Long id)
+    + List<Product> findByName(String name)
+    + List<String> getAllSummaries()
+}
+
+' =========================
+' REPOSITORY LAYER
+' =========================
+
+interface ProductRepository {
+    + List<Product> findAll()
+    + Optional<Product> findById(Long id)
+    + Product save(Product product)
+    + void delete(Long id)
+}
+
+class InMemoryProductRepository <<Repository>> {
+    - Map<Long, Product> store
+    - Long nextId
+    + InMemoryProductRepository()
+    + Product save(Product product)
+    + List<Product> findAll()
+    + Optional<Product> findById(Long id)
+    + void delete(Long id)
+}
+
+ProductRepository <|.. InMemoryProductRepository
+
+' =========================
+' EXCEPTION HANDLING
+' =========================
+
+class ProductNotFoundException {
+    + ProductNotFoundException(Long id)
+}
+
+class GlobalExceptionHandler <<RestControllerAdvice>> {
+    + ResponseEntity<ErrorResponse> handleNotFound(ProductNotFoundException ex)
+}
+
+class ErrorResponse {
+    - String message
+    - int status
+    - LocalDateTime timeStamp
+    + ErrorResponse(String message, int status)
+    + String getMessage()
+    + int getStatus()
+    + LocalDateTime getTimeStamp()
+}
+
+ProductNotFoundException --|> RuntimeException
+
+' =========================
+' DEPENDENCIES
+' =========================
+
+ProductController --> ProductService
+ProductService --> ProductRepository
+
+ProductService ..> ProductNotFoundException : throws
+GlobalExceptionHandler ..> ProductNotFoundException : handles
+GlobalExceptionHandler ..> ErrorResponse : creates
+
+@enduml
